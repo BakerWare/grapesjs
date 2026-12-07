@@ -1,0 +1,16 @@
+name: Build and test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  on-pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm install --frozen-lockfile and build of all workspace packages
+      - uses: ./.github/actions/setup-project
+      - run: pnpm lint
+      - run: pnpm test
+        working-directory: ./packages/core

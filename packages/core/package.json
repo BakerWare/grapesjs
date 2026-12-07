@@ -1,5 +1,5 @@
 {
-  "name": "grapesjs",
+  "name": "@bakerware/grapesjs",
   "description": "Free and Open Source Web Builder Framework",
   "version": "0.23.9",
   "author": "Artur Arseniev",
@@ -27,7 +27,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/GrapesJS/grapesjs.git"
+    "url": "https://github.com/BakerWare/grapesjs.git"
   },
   "dependencies": {
     "@types/backbone": "1.4.15",
@@ -72,5 +72,8 @@
     "start:css": "npm run build:css -- --watch",
     "test": "jest --forceExit",
     "test:dev": "jest --watch"
+  },
+  "publishConfig": {
+    "@bakerware:registry": "https://npm.pkg.github.com"
   }
 }

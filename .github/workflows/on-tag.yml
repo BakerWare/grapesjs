@@ -1,0 +1,45 @@
+name: Build, test and publish
+
+# Publishes packages/core as @bakerware/grapesjs to GitHub Packages.
+# The git tag is the version: pushing tag 0.23.9-bakerware.1 publishes 0.23.9-bakerware.1.
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  on-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm install --frozen-lockfile and build of all workspace packages
+      - uses: ./.github/actions/setup-project
+      - run: pnpm test
+        working-directory: ./packages/core
+
+      - name: Set version from tag
+        id: version
+        working-directory: ./packages/core
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # npm version fails on a tag that isn't valid semver
+          npm version "$version" --no-git-tag-version --allow-same-version
+          # Same rule as BakerWare's npm-semver-tag action: prereleases go to 'dev'
+          release="${version%%+*}"
+          if [[ "$release" == *-* ]]; then tag=dev; else tag=latest; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          registry-url: https://npm.pkg.github.com
+          scope: '@bakerware'
+
+      # pnpm publish replaces the workspace: dependency ranges; prepublishOnly checks the build output
+      - run: pnpm publish --no-git-checks --tag "${{ steps.version.outputs.tag }}"
+        working-directory: ./packages/core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
