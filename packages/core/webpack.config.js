@@ -15,6 +15,8 @@ module.exports = ({ config, pkg, webpack }) => {
             library: { type: 'module' },
           }
         : {
+            // Keep the browser global `grapesjs`; grapesjs-cli names it after the package (@bakerware/grapesjs)
+            library: 'grapesjs',
             libraryExport: 'default',
           }),
     },
